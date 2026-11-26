@@ -1,6 +1,5 @@
 import argparse
 import logging
-import os
 import subprocess
 import sys
 import threading
@@ -13,12 +12,13 @@ from tqdm import tqdm
 
 from exceptions import (
     EC_ARG_GENERAL,
-    EC_VERAPDF,
     MESSAGE_ARG_GENERAL,
-    ArgumentInputMissingException,
-    ArgumentInputPdfException,
-    ArgumentInputPdfOutputHtmlException,
-    ArgumentInputPdfOutputXmlException,
+    VERAPDF_EXIT_CODES,
+    ArgumentInputNotPdfException,
+    ArgumentOutputFolderNotExistsException,
+    ArgumentOutputNotHtmlException,
+    ArgumentOutputNotXmlException,
+    ArgumentProfileNotExistsException,
     ExpectedException,
     ValidationFailed,
     VeraPDFException,
@@ -101,31 +101,62 @@ def str2bool(value: Any) -> bool:
         return False
 
 
+def check_output_file(output_path: Optional[str], format: str) -> None:
+    """
+    Check the output file extension and that its folder exists before validation.
+
+    Args:
+        output_path (Optional[str]): Path to the report file, or None to print the report.
+        format (str): Format of the report.
+    """
+    suffix: str = Path(output_path).suffix.lower() if output_path else ""
+    if format == "xml" and suffix != ".xml":
+        raise ArgumentOutputNotXmlException()
+    if format == "html" and suffix != ".html":
+        raise ArgumentOutputNotHtmlException()
+    if output_path:
+        output_folder: Path = Path(output_path).resolve().parent
+        if not output_folder.is_dir():
+            raise ArgumentOutputFolderNotExistsException(output_folder.as_posix())
+
+
+def check_input_file(input_path: str) -> None:
+    """
+    Check that the input is an existing PDF file.
+
+    Args:
+        input_path (str): Path to the input PDF file.
+    """
+    path: Path = Path(input_path)
+    if path.suffix.lower() != ".pdf" or not path.is_file():
+        raise ArgumentInputNotPdfException(input_path)
+
+
+def check_profile_file(profile_path: Optional[str]) -> None:
+    """
+    Check that the custom validation profile exists.
+
+    Args:
+        profile_path (Optional[str]): Path to the validation profile, or None for the flavour profile.
+    """
+    if profile_path and not Path(profile_path).is_file():
+        raise ArgumentProfileNotExistsException(profile_path)
+
+
 def run_validation_subcommand(args) -> None:
-    input_file: str = args.input
-
-    if not os.path.isfile(input_file):
-        raise ArgumentInputMissingException()
-
-    if not input_file.lower().endswith(".pdf"):
-        raise ArgumentInputPdfException()
-
-    output_file: Optional[str] = args.output
-    flavour: Optional[str] = args.flavour
-    format: str = args.format
-    maxfailures: int = args.maxfailures
-    maxfailuresdisplayed: int = args.maxfailuresdisplayed
-    pass_flag: bool = args.pass_flag
-    profile: Optional[str] = args.profile
-
-    if format == "xml" and (output_file is None or not output_file.lower().endswith(".xml")):
-        raise ArgumentInputPdfOutputXmlException()
-
-    if format == "html" and (output_file is None or not output_file.lower().endswith(".html")):
-        raise ArgumentInputPdfOutputHtmlException()
+    check_output_file(args.output, args.format)
+    check_input_file(args.input)
+    check_profile_file(args.profile)
 
     returncode: int = run_validation(
-        input_file, output_file, flavour, format, maxfailures, maxfailuresdisplayed, pass_flag, profile
+        args.input,
+        args.output,
+        args.flavour,
+        args.format,
+        args.maxfailures,
+        args.maxfailuresdisplayed,
+        args.pass_flag,
+        args.profile,
     )
     sys.exit(returncode)
 
@@ -204,7 +235,7 @@ def run_validation(
     # 0 - no validation errors in document
     # 1 - there are validation errors in document
     if returncode > 1:
-        if returncode in EC_VERAPDF:
+        if returncode in VERAPDF_EXIT_CODES:
             # These are known VeraPDF return codes, communicate them up
             raise VeraPDFException(returncode)
         # This is unexpected return code, communicate it up
