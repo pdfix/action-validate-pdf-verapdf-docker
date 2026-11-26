@@ -1,9 +1,11 @@
 import argparse
+import logging
 import os
 import subprocess
 import sys
 import threading
-import traceback
+import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
 
@@ -22,6 +24,9 @@ from exceptions import (
     VeraPDFException,
 )
 from image_update import DockerImageContainerUpdateChecker
+from logger import get_logger
+
+logger: logging.Logger = get_logger("app_logger")
 
 
 def set_arguments(
@@ -154,61 +159,63 @@ def run_validation(
     with tqdm(total=100) as progress_bar:
         progress_bar.set_description("Validating")
 
-        try:
-            java_program_path: str = Path(__file__).parent.parent.joinpath("res/cli-1.30.3.jar").as_posix()
-            command: list[str] = [
-                "java",
-                "-jar",
-                java_program_path,
-                "--maxfailures",
-                str(maxfailures),
-                "--maxfailuresdisplayed",
-                str(maxfailuresdisplayed),
-                "--format",
-                format,
-            ]
-            if profile:
-                command.append("--profile")
-                command.append(profile)
-            if flavour:
-                command.append("--flavour")
-                command.append(flavour)
-            if pass_flag:
-                command.append("--pass")
+        java_program_path: str = Path(__file__).parent.parent.joinpath("res/cli-1.30.3.jar").as_posix()
+        command: list[str] = [
+            "java",
+            "-jar",
+            java_program_path,
+            "--maxfailures",
+            str(maxfailures),
+            "--maxfailuresdisplayed",
+            str(maxfailuresdisplayed),
+            "--format",
+            format,
+        ]
+        if profile:
+            command.append("--profile")
+            command.append(profile)
+        if flavour:
+            command.append("--flavour")
+            command.append(flavour)
+        if pass_flag:
+            command.append("--pass")
 
-            command_to_run: str = " ".join(command)
-            command_to_run += f' "{input_file}"'
+        command_to_run: str = " ".join(command)
+        command_to_run += f' "{input_file}"'
 
-            returncode, stdout, stderr = run_subprocess(command_to_run)
+        returncode, stdout, stderr = run_subprocess(command_to_run)
 
-            if output_file:
-                with open(output_file, "w+", encoding="utf-8") as out:
-                    out.write(stdout)
-            else:
-                print(stdout)
+        if output_file:
+            with open(output_file, "w+", encoding="utf-8") as out:
+                out.write(stdout)
+        else:
+            print(stdout)
 
-            if stderr:
-                print(stderr, file=sys.stderr)
+        progress_bar.n = 100
+        progress_bar.set_description("Done")
+        progress_bar.refresh()
 
-            # 0,1 are valid return codes
-            # 0 - no validation errors in document
-            # 1 - there are validation errors in document
-            if returncode > 1:
-                if returncode in EC_VERAPDF:
-                    # These are known VeraPDF return codes, communicate them up
-                    raise VeraPDFException(returncode)
-                else:
-                    # This is unexpected return code, communicate it up
-                    raise ValidationFailed()
+    # Log only after the progress bar is closed, so log lines are not glued to it
+    for line in stderr.splitlines():
+        if line.strip():
+            logger.warning(line)
 
-            progress_bar.n = 100
-            progress_bar.set_description("Done")
-            progress_bar.refresh()
+    # 0,1 are valid return codes
+    # 0 - no validation errors in document
+    # 1 - there are validation errors in document
+    if returncode > 1:
+        if returncode in EC_VERAPDF:
+            # These are known VeraPDF return codes, communicate them up
+            raise VeraPDFException(returncode)
+        # This is unexpected return code, communicate it up
+        logger.error(f"Validation exited with code {returncode}")
+        raise ValidationFailed()
 
-            return returncode
-
-        except Exception:
-            raise ValidationFailed()
+    if returncode == 0:
+        logger.info("PDF document is compliant with the validation profile.")
+    else:
+        logger.info("PDF document is not compliant with the validation profile. See the report for details.")
+    return returncode
 
 
 def run_subprocess(command: str) -> tuple[int, str, str]:
@@ -264,17 +271,17 @@ def main():
     try:
         args = parser.parse_args()
     except ExpectedException as e:
-        print(e.message, file=sys.stderr)
+        logger.error(e.message)
         sys.exit(e.error_code)
     except SystemExit as e:
         if e.code != 0:
-            print(MESSAGE_ARG_GENERAL, file=sys.stderr)
+            logger.error(MESSAGE_ARG_GENERAL)
             sys.exit(EC_ARG_GENERAL)
         # This happens when --help is used, exit gracefully
         sys.exit(0)
     except Exception as e:
-        print(traceback.format_exc(), file=sys.stderr)
-        print(f"Failed to run the program: {e}", file=sys.stderr)
+        logger.error("Failed to run the program:")
+        logger.exception(e)
         sys.exit(2)
 
     if hasattr(args, "func"):
@@ -284,17 +291,27 @@ def main():
         update_thread = threading.Thread(target=update_checker.check_for_image_updates)
         update_thread.start()
 
+        # Measure the time it takes to process the input
+        start_time: float = time.time()
+        current_time: str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        logger.info(f"Processing started at: {current_time}")
+
         # Run subcommand
         try:
             args.func(args)
         except ExpectedException as e:
-            print(e.message, file=sys.stderr)
+            logger.error(e.message)
             sys.exit(e.error_code)
         except Exception as e:
-            print(traceback.format_exc(), file=sys.stderr)
-            print(f"Failed to run the program: {e}", file=sys.stderr)
+            # not expected exception -> print stack trace and what exception happened
+            logger.error("Failed to run the program:")
+            logger.exception(e)
             sys.exit(2)
         finally:
+            elapsed_time: float = time.time() - start_time
+            current_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            logger.info(f"Processing finished at: {current_time}. Elapsed time: {elapsed_time:.2f} seconds")
+
             # Make sure to let update thread finish before exiting
             update_thread.join()
     else:
