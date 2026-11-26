@@ -253,7 +253,7 @@ def main():
         description="Validate a PDF file",
     )
 
-    subparsers = parser.add_subparsers(dest="subparser")
+    subparsers = parser.add_subparsers(title="Commands", dest="command", required=True)
 
     # Validate subcommand
     validate_subparser = subparsers.add_parser(
