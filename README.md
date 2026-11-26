@@ -101,5 +101,6 @@ To report an issue, contact `support@pdfix.net`.
 
 ## Licenses
 
-- [veraPDF licensing](https://verapdf.org/home/#licensing) (GPLv3+ / MPLv2+)
+- [veraPDF licensing](https://verapdf.org/home/#licensing) (GPLv3+ / MPLv2+): veraPDF CLI `res/cli-1.30.3.jar`
+- [OpenJDK](https://openjdk.org/legal/gplv2+ce.html) (GPLv2 with the Classpath Exception): Java runtime in the image
 

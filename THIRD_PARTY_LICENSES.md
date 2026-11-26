@@ -16,3 +16,13 @@ Upstream licensing information:
 - https://github.com/veraPDF/veraPDF-library
 
 Full license texts are available from the veraPDF project (LICENSE.GPL / LICENSE.MPL).
+
+===========================================================================
+Third-Party License: OpenJDK 21
+Project Author / Provider: OpenJDK Community (Debian package openjdk-21-jre)
+Source: https://openjdk.org/
+License: GPLv2 with the Classpath Exception
+===========================================================================
+
+The Java runtime is installed from the Debian package openjdk-21-jre. Its license text is in the image
+in /usr/share/doc/openjdk-21-jre-headless/copyright.

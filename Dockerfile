@@ -27,6 +27,6 @@ COPY src/ /usr/validation/src/
 
 # License
 COPY THIRD_PARTY_LICENSES.md /THIRD_PARTY_LICENSES.md
-LABEL license="veraPDF dual-licensed GPLv3+ / MPLv2+ (see https://verapdf.org/home/#licensing)"
+LABEL license="veraPDF dual-licensed GPLv3+ / MPLv2+ (see https://verapdf.org/home/#licensing), OpenJDK GPLv2 with Classpath Exception"
 
 ENTRYPOINT ["/usr/validation/venv/bin/python3", "/usr/validation/src/main.py"]
