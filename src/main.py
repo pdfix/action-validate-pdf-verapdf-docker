@@ -71,10 +71,7 @@ def set_arguments(
                 parser.add_argument(
                     "--pass",
                     dest="pass_flag",
-                    nargs="?",
-                    const=True,
-                    type=bool,
-                    default=False,
+                    action="store_true",
                     help="Shows successful validation checks",
                 )
             case "profile":
@@ -209,7 +206,7 @@ def run_validation(
             command.append("--flavour")
             command.append(flavour)
         if pass_flag:
-            command.append("--pass")
+            command.append("--passed")
 
         command.append(input_file)
 
