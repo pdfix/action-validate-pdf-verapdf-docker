@@ -1,9 +1,8 @@
 #!/bin/bash
 
-# This script is used to update the version number in the config.json file
-# during the Docker build process in GitHub Actions.
-# It replace latest in program arguments with current version of container.
-# It also replaces the version number in the config.json file.
+# This script is used during the Docker build process in GitHub Actions.
+# It replaces the version placeholder v0.0.0 in src/constants.py with the released version
+# (used by the update check) and latest in README.md with the released version.
 
 # Check if an argument is provided
 if [ -z "$1" ]; then
@@ -30,7 +29,7 @@ if [ ! -f "src/constants.py" ]; then
 fi
 
 # Replace "v0.0.0" in constants.py with the provided argument
-sed -i.bak "s|v\.0\.0|${version}|g" src/constants.py && rm src/constants.py.bak
+sed -i.bak "s|v0\.0\.0|${version}|g" src/constants.py && rm src/constants.py.bak
 
 echo "Replaced 'v0.0.0' with '${version}' in src/constants.py."
 

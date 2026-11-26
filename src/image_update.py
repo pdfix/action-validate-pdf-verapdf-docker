@@ -40,7 +40,7 @@ class DockerImageContainerUpdateChecker:
 
     def _get_current_version(self) -> str:
         """
-        Read the current version from config.json.
+        Read the current version from constants.py (set by update_version.sh at release).
 
         Returns:
             The current version of the Docker image.
