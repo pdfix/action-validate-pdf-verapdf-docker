@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 from tqdm import tqdm
 
@@ -83,26 +83,6 @@ def set_arguments(
                 )
             case "profile":
                 parser.add_argument("--profile", type=str, help="Path to the validation profile")
-
-
-def str2bool(value: Any) -> bool:
-    """
-    Helper function to convert argument to boolean.
-
-    Args:
-        value (Any): The value to convert to boolean.
-
-    Returns:
-        Parsed argument as boolean.
-    """
-    if isinstance(value, bool):
-        return value
-    if value.lower() in ("yes", "true", "t", "1"):
-        return True
-    elif value.lower() in ("no", "false", "f", "0"):
-        return False
-    else:
-        return False
 
 
 def check_output_file(output_path: Optional[str], format: str) -> None:
