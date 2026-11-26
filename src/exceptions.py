@@ -31,7 +31,10 @@ MESSAGE_VERAPDF_IO_EXCEPTION: str = (
     "Could not read or write the file. Check permissions, file security settings or location, and disk space."
 )
 MESSAGE_VERAPDF_FAILED_TO_PARSE_FILES: str = "The PDF appears damaged or invalid and could not be read."
-MESSAGE_VERAPDF_ENCRYPTED_PDFS: str = "The PDF is encrypted. Unlock it or save an unprotected copy first."
+MESSAGE_VERAPDF_ENCRYPTED_PDFS: str = (
+    "The PDF is encrypted and could not be opened. "
+    "Pass the correct password with --password, or save an unprotected copy."
+)
 MESSAGE_VERAPDF_VERAPDF_EXCEPTION: str = "Validation stopped due to an unexpected error. Try again or contact support."
 MESSAGE_VERAPDF_JAVA_XML_MARSHALLING_EXCEPTION: str = (
     "Validation ran, but the report could not be generated. Try again or contact support."

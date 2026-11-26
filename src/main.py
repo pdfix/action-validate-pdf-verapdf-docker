@@ -74,6 +74,13 @@ def set_arguments(
                     action="store_true",
                     help="Shows successful validation checks",
                 )
+            case "password":
+                parser.add_argument(
+                    "--password",
+                    type=str,
+                    default="",
+                    help="Password to open an encrypted PDF",
+                )
             case "profile":
                 parser.add_argument("--profile", type=str, help="Path to the validation profile")
 
@@ -153,6 +160,7 @@ def run_validation_subcommand(args) -> None:
         args.maxfailures,
         args.maxfailuresdisplayed,
         args.pass_flag,
+        args.password,
         args.profile,
     )
     sys.exit(returncode)
@@ -166,6 +174,7 @@ def run_validation(
     maxfailures: int,
     maxfailuresdisplayed: int,
     pass_flag: bool,
+    password: str,
     profile: Optional[str],
 ) -> int:
     """
@@ -179,6 +188,7 @@ def run_validation(
         maxfailures (int): Maximum amount of failed checks.
         maxfailuresdisplayed (int): Maximum amount of failed checks displayed for each rule.
         pass_flag (bool): Successful checks will be displayed in output.
+        password (str): Password to open an encrypted PDF, or empty string.
         profile (Optional[str]): Optional path to validation profile.
 
     Return:
@@ -207,6 +217,9 @@ def run_validation(
             command.append(flavour)
         if pass_flag:
             command.append("--passed")
+        if password:
+            command.append("--password")
+            command.append(password)
 
         command.append(input_file)
 
@@ -285,7 +298,7 @@ def main():
     )
     set_arguments(
         validate_subparser,
-        ["input", "output", "flavour", "format", "maxfailures", "maxfailuresdisplayed", "pass", "profile"],
+        ["input", "output", "flavour", "format", "maxfailures", "maxfailuresdisplayed", "pass", "password", "profile"],
         "The output validation file",
     )
     validate_subparser.set_defaults(func=run_validation_subcommand)
