@@ -9,6 +9,8 @@ This Docker image includes veraPDF software that validates PDF/A and PDF/UA part
   - [Usage](#usage)
   - [Commands](#commands)
   - [Arguments](#arguments)
+  - [How it works](#how-it-works)
+  - [Exit codes](#exit-codes)
   - [Examples](#examples)
   - [Help \& support](#help--support)
   - [Licenses](#licenses)
@@ -50,7 +52,13 @@ Notes:
 - For `--format xml` (the default), `--output` is required and must end with `.xml`.
 - For `--format html`, `--output` is required and must end with `.html`.
 
-Exit codes:
+## How it works
+
+- veraPDF (Java) validates the PDF against the profile of `--flavour` (default `ua1`, PDF/UA-1; `0` detects the PDF/A part from the metadata; `wt1a` is WTPDF 1.0 Accessibility) or against the custom `--profile` file, and writes the report in the selected format to `--output` or to stdout.
+- The PDF is only read. Messages of veraPDF and all log lines go to stderr, so a report printed to stdout stays clean.
+- **Checks before validation:** output extension (41 / 42) and folder (43), input (44), profile file (45).
+
+## Exit codes
 
 veraPDF exit codes are passed through unchanged ([veraPDF `ExitCodes`](https://github.com/veraPDF/veraPDF-apps/blob/integration/cli/src/main/java/org/verapdf/cli/CliConstants.java)).
 
