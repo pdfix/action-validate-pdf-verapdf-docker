@@ -12,8 +12,10 @@ from tqdm import tqdm
 
 from exceptions import (
     EC_ARG_GENERAL,
+    EC_UNEXPECTED,
+    EC_VERAPDF,
     MESSAGE_ARG_GENERAL,
-    VERAPDF_EXIT_CODES,
+    MESSAGE_UNEXPECTED,
     ArgumentInputNotPdfException,
     ArgumentOutputFolderNotExistsException,
     ArgumentOutputNotHtmlException,
@@ -137,19 +139,19 @@ def check_profile_file(profile_path: Optional[str]) -> None:
 # pdfix/validate-pdf-verapdf:latest validate -i /data/input.pdf -o /data/report.xml`.
 # @KA:param input
 # @KA:desc PDF document to validate (`--input`, `-i`). It is only read, never changed.
-# @KA:problem "Input file must be an existing PDF document." (error 14)
+# @KA:problem "Input file must be an existing PDF document." (error 44)
 # @KA:solution The file shown in the message was not found or does not have the `.pdf` extension. Inside Docker the path
 # must be in the mounted folder, for example `/data/input.pdf`.
-# @KA:problem "The PDF appears damaged or invalid and could not be read." (error 35)
+# @KA:problem "The PDF appears damaged or invalid and could not be read." (error 7)
 # @KA:solution veraPDF cannot read the file: it is not a PDF or it is damaged. Open and save it again in a PDF editor
 # and validate it again.
 # @KA:param output
 # @KA:desc Where the report is saved (`--output`, `-o`). Required for `xml` and `html`, with the `.xml` or `.html`
 # extension; the folder must already exist and an existing file is overwritten. Without it the `raw`, `text` and `json`
 # reports are printed to standard output. All is checked before the validation.
-# @KA:problem "Output file must be XML document." (error 11) or "Output file must be HTML document." (error 12)
+# @KA:problem "Output file must be XML document." (error 41) or "Output file must be HTML document." (error 42)
 # @KA:solution Give an output file with the extension of `--format`: `.xml` for `xml` (the default), `.html` for `html`.
-# @KA:problem "Output folder does not exist." (error 13)
+# @KA:problem "Output folder does not exist." (error 43)
 # @KA:solution Create the folder shown in the message or select another output file. Inside Docker the folder must be in
 # the mounted folder.
 # @KA:param format
@@ -160,12 +162,12 @@ def check_profile_file(profile_path: Optional[str]) -> None:
 # WTPDF 1.0 accessibility and reuse, `1a` `1b` `2a` `2b` `2u` `3a` `3b` `3u` `4` `4e` `4f` PDF/A, or `0` to detect the
 # PDF/A part from the document metadata (PDF/A-1b when the document claims none). The profile used is shown in the
 # report.
-# @KA:problem "Invalid command line parameters." (error 31)
+# @KA:problem "Invalid command line parameters." (error 2)
 # @KA:solution veraPDF does not know the flavour or another parameter. Use one of the flavours listed above.
 # @KA:param profile
 # @KA:desc Path to a custom veraPDF validation profile XML (`--profile`), for example a profile with only the font
 # rules. It overrides `--flavour`.
-# @KA:problem "Validation profile file does not exist." (error 15)
+# @KA:problem "Validation profile file does not exist." (error 45)
 # @KA:solution The profile file shown in the message was not found. Inside Docker it must be in the mounted folder.
 # @KA:param maxfailures
 # @KA:desc Stops the validation after this many failed checks (`--maxfailures`, default -1 = no limit). The report then
@@ -179,18 +181,18 @@ def check_profile_file(profile_path: Optional[str]) -> None:
 # @KA:param password
 # @KA:desc Password to open an encrypted PDF (`--password`). A PDF with permissions only (no password to open) is
 # validated without it.
-# @KA:problem "The PDF is encrypted and could not be opened. ..." (error 36)
+# @KA:problem "The PDF is encrypted and could not be opened. ..." (error 8)
 # @KA:solution The PDF needs a password to open. Pass the correct password with `--password`, or save an unprotected
 # copy.
 # @KA:logic Result of the validation
 # @KA:desc Exit code 0 means the PDF is compliant with the profile, 1 that it is not (the report lists the failed
 # rules); both are normal results and the report is saved. The log line says "PDF document is compliant with the
-# validation profile." or "... is not compliant ...". Other exit codes are errors: 10 to 15 wrong arguments (checked
-# before the validation), 31 to 39 errors reported by veraPDF, 30 an unknown veraPDF error and 2 an unexpected error of
-# the action.
-# @KA:problem "Your system does not have enough available memory to validate the PDF." (error 32)
+# validation profile." or "... is not compliant ...". Other exit codes are errors: 2 to 12 are the exit codes of veraPDF
+# itself, 30 an unknown veraPDF exit code, 31 an unexpected error of the action and 40 to 45 wrong arguments (checked
+# before the validation).
+# @KA:problem "Your system does not have enough available memory to validate the PDF." (error 3)
 # @KA:solution The PDF is too large for the memory available to Docker. Give Docker more memory and validate again.
-# @KA:problem "Failed to run the program:" (error 2)
+# @KA:problem "Failed to run the program:" (error 31)
 # @KA:solution An unexpected error happened in the action. Send the log to PDFix support.
 def run_validation_subcommand(args) -> None:
     check_output_file(args.output, args.format)
@@ -289,7 +291,7 @@ def run_validation(
     # 0 - no validation errors in document
     # 1 - there are validation errors in document
     if returncode > 1:
-        if returncode in VERAPDF_EXIT_CODES:
+        if returncode in EC_VERAPDF:
             # These are known VeraPDF return codes, communicate them up
             raise VeraPDFException(returncode)
         # This is unexpected return code, communicate it up
@@ -361,9 +363,9 @@ def main():
         # This happens when --help is used, exit gracefully
         sys.exit(0)
     except Exception as e:
-        logger.error("Failed to run the program:")
+        logger.error(MESSAGE_UNEXPECTED)
         logger.exception(e)
-        sys.exit(2)
+        sys.exit(EC_UNEXPECTED)
 
     if hasattr(args, "func"):
         # Check for updates only when help is not checked
@@ -385,9 +387,9 @@ def main():
             sys.exit(e.error_code)
         except Exception as e:
             # not expected exception -> print stack trace and what exception happened
-            logger.error("Failed to run the program:")
+            logger.error(MESSAGE_UNEXPECTED)
             logger.exception(e)
-            sys.exit(2)
+            sys.exit(EC_UNEXPECTED)
         finally:
             elapsed_time: float = time.time() - start_time
             current_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")

@@ -52,26 +52,28 @@ Notes:
 
 Exit codes:
 
+veraPDF exit codes are passed through unchanged ([veraPDF `ExitCodes`](https://github.com/veraPDF/veraPDF-apps/blob/integration/cli/src/main/java/org/verapdf/cli/CliConstants.java)).
+
 | Code | Meaning |
 |---|---|
 | 0 | PDF is compliant with the profile |
 | 1 | PDF is not compliant (see the report) |
-| 2 | Unexpected error |
-| 10 | Invalid arguments |
-| 11 / 12 | Output file is not `.xml` / `.html` |
-| 13 | Output folder does not exist |
-| 14 | Input file is not an existing PDF |
-| 15 | Validation profile file does not exist |
+| 2 | veraPDF: invalid command line parameters (for example unknown `--flavour`) |
+| 3 | veraPDF: not enough memory |
+| 4 | veraPDF: the PDF could not be found or opened |
+| 6 | veraPDF: I/O error |
+| 7 | veraPDF: the PDF is damaged or not a PDF |
+| 8 | veraPDF: the PDF is encrypted (missing or wrong `--password`) |
+| 9 | veraPDF: unexpected veraPDF error |
+| 10 | veraPDF: the report could not be generated |
+| 12 | veraPDF: validation was cancelled or interrupted |
 | 30 | Validation failed (unknown veraPDF exit code) |
-| 31 | veraPDF: invalid command line parameters (for example unknown `--flavour`) |
-| 32 | veraPDF: not enough memory |
-| 33 | veraPDF: the PDF could not be found or opened |
-| 34 | veraPDF: I/O error |
-| 35 | veraPDF: the PDF is damaged or not a PDF |
-| 36 | veraPDF: the PDF is encrypted (missing or wrong `--password`) |
-| 37 | veraPDF: unexpected veraPDF error |
-| 38 | veraPDF: the report could not be generated |
-| 39 | veraPDF: validation was cancelled or interrupted |
+| 31 | Unexpected error of the action |
+| 40 | Invalid arguments |
+| 41 / 42 | Output file is not `.xml` / `.html` |
+| 43 | Output folder does not exist |
+| 44 | Input file is not an existing PDF |
+| 45 | Validation profile file does not exist |
 
 ## Examples
 
