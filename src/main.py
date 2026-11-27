@@ -149,7 +149,7 @@ def check_profile_file(profile_path: Optional[str]) -> None:
 # @KA:desc Where the report is saved (`--output`, `-o`). Required for `xml` and `html`, with the `.xml` or `.html`
 # extension; the folder must already exist and an existing file is overwritten. Without it the `raw`, `text` and `json`
 # reports are printed to standard output. All is checked before the validation.
-# @KA:problem "Output file must be XML document." (error 41) or "Output file must be HTML document." (error 42)
+# @KA:problem "Output file must be XML file." (error 41) or "Output file must be HTML file." (error 42)
 # @KA:solution Give an output file with the extension of `--format`: `.xml` for `xml` (the default), `.html` for `html`.
 # @KA:problem "Output folder does not exist." (error 43)
 # @KA:solution Create the folder shown in the message or select another output file. Inside Docker the folder must be in
