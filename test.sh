@@ -46,20 +46,20 @@ else
 fi
 
 info "Test #02: Run validate to html"
-docker run --rm $PLATFORM -v $(pwd):/data -w /data $DOCKER_IMAGE validate --format html -i example/climate_change.pdf -o $TEMPORARY_DIRECTORY/climate_change.html > /dev/null
+docker run --rm $PLATFORM -v $(pwd):/data -w /data $DOCKER_IMAGE validate --format html -i examples/climate_change.pdf -o $TEMPORARY_DIRECTORY/climate_change.html > /dev/null
 if [ -f "$(pwd)/$TEMPORARY_DIRECTORY/climate_change.html" ]; then
     success "passed"
 else
-    error "validate to html failed on example/climate_change.pdf"
+    error "validate to html failed on examples/climate_change.pdf"
     EXIT_STATUS=1
 fi
 
 info "Test #03: Run validate to xml"
-docker run --rm $PLATFORM -v $(pwd):/data -w /data $DOCKER_IMAGE validate --format xml -i example/climate_change.pdf -o $TEMPORARY_DIRECTORY/climate_change.xml > /dev/null
+docker run --rm $PLATFORM -v $(pwd):/data -w /data $DOCKER_IMAGE validate --format xml -i examples/climate_change.pdf -o $TEMPORARY_DIRECTORY/climate_change.xml > /dev/null
 if [ -f "$(pwd)/$TEMPORARY_DIRECTORY/climate_change.xml" ]; then
     success "passed"
 else
-    error "validate to xml failed on example/climate_change.pdf"
+    error "validate to xml failed on examples/climate_change.pdf"
     EXIT_STATUS=1
 fi
 
