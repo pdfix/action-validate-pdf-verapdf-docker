@@ -75,8 +75,8 @@ veraPDF exit codes are passed through unchanged ([veraPDF `ExitCodes`](https://g
 | 9 | veraPDF: unexpected veraPDF error |
 | 10 | veraPDF: the report could not be generated |
 | 12 | veraPDF: validation was cancelled or interrupted |
+| 13 | Unexpected error of the action |
 | 30 | Validation failed (unknown veraPDF exit code) |
-| 31 | Unexpected error of the action |
 | 40 | Invalid arguments |
 | 41 / 42 | Output file is not `.xml` / `.html` |
 | 43 | Output folder does not exist |

@@ -188,11 +188,11 @@ def check_profile_file(profile_path: Optional[str]) -> None:
 # @KA:desc Exit code 0 means the PDF is compliant with the profile, 1 that it is not (the report lists the failed
 # rules); both are normal results and the report is saved. The log line says "PDF document is compliant with the
 # validation profile." or "... is not compliant ...". Other exit codes are errors: 2 to 12 are the exit codes of veraPDF
-# itself, 30 an unknown veraPDF exit code, 31 an unexpected error of the action and 40 to 45 wrong arguments (checked
+# itself, 13 an unexpected error of the action, 30 an unknown veraPDF exit code and 40 to 45 wrong arguments (checked
 # before the validation).
 # @KA:problem "Your system does not have enough available memory to validate the PDF." (error 3)
 # @KA:solution The PDF is too large for the memory available to Docker. Give Docker more memory and validate again.
-# @KA:problem "Failed to run the program:" (error 31)
+# @KA:problem "Failed to run the program:" (error 13)
 # @KA:solution An unexpected error happened in the action. Send the log to PDFix support.
 def run_validation_subcommand(args) -> None:
     check_output_file(args.output, args.format)
